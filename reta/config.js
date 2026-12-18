@@ -11,7 +11,7 @@
 (function () {
   var DEFAULTS = {
     /* 1. Google AI Studio — OCR, lecture des PDF, scripts podcast et paroles */
-    GEMINI_API_KEY: "AQ.Ab8RN6JHl6KtwLM42vD9GSATPRcT5SdS48Sn7hRsC1pJsQeZKA",
+    GEMINI_API_KEY: ""
     GEMINI_MODEL: "gemini-2.5-flash",
 
     /* 2a. Voix par défaut : Gemini (palier gratuit, même clé que ci-dessus).
@@ -23,7 +23,7 @@
     GEMINI_VOICE_NARR: "Kore",
 
     /* 2b. ElevenLabs — voix humaines (bascule auto sur les voix du navigateur si quota atteint) */
-    ELEVENLABS_API_KEY: "sk_6d8227a04cefd73c84648c130a2f159b8043407954059cf8",
+    ELEVENLABS_API_KEY: ""
     ELEVENLABS_MODEL: "eleven_multilingual_v2",
     VOICE_PROF: "pNInz6obpgDQGcFmaJgB",   // Adam  — le Professeur
     VOICE_ELEVE: "EXAVITQu4vr4xnSDxMBz",  // Bella — l'Élève
@@ -32,7 +32,7 @@
     /* 3. Génération musicale — ta clé « sksonauto_… » correspond à l'API Sonauto */
     MUSIC_PROVIDER: "sonauto",            // "sonauto" ou "generic" (passerelle compatible, voir README)
     MUSIC_API_ENDPOINT: "https://api.sonauto.ai/v1",
-    MUSIC_API_KEY: "sksonauto_AAiC7mRQG1s7oUJSBK3ujcQmag5o9msRebLl61vmZe2ShaF5"
+    MUSIC_API_KEY: ""
   };
 
   var saved = {};
