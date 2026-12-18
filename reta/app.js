@@ -527,78 +527,117 @@ async function fetchAudio(url) {
   try { const r = await fetch('./api/sonauto?audio=' + encodeURIComponent(url)); if (r.ok) return await r.blob(); } catch (e) { /* hors Vercel */ }
   return null;
 }
+
 async function musicGenerate({ lyrics, style }, onSub) {
   const c = cfg();
-  if (!hasKey(c.MUSIC_API_KEY)) throw new RetaError('Clé musicale manquante.', 'nokey');
-  const key = c.MUSIC_API_KEY.trim();
   const st = STYLE_INFO[style] || STYLE_INFO.pop;
-  let audioUrl = '';
-
-  if (c.MUSIC_PROVIDER === 'generic') {
-    /* Passerelle compatible : POST {prompt, lyrics, tags, style} -> {audio_url} ou {task_id|id} puis GET <endpoint>/<id> */
-    const ep = String(c.MUSIC_API_ENDPOINT || '').replace(/\/+$/, '');
-    if (!ep) throw new RetaError('Renseigne MUSIC_API_ENDPOINT dans Réglages.', 'nokey');
-    const hdr = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+  const call = async (path, method, body) => {
     let r;
-    try { r = await fetch(ep, { method: 'POST', headers: hdr, body: JSON.stringify({ prompt: `${st.desc}. Chanson en français.`, lyrics, tags: st.tags, style: st.label }) }); }
-    catch (e) { throw new RetaError('API musicale injoignable (réseau ou CORS).', 'music'); }
-    if (!r.ok) throw new RetaError(`API musicale (${r.status}) : ${(await r.text().catch(() => '')).slice(0, 160)}`, 'music', r.status);
-    let j = await r.json();
-    const pick = (o) => o.audio_url || o.audioUrl || o.url || (o.data && (o.data.audio_url || o.data.url)) || (o.song_paths && o.song_paths[0]) || '';
-    audioUrl = pick(j);
-    const id = j.task_id || j.id;
-    for (let i = 0; !audioUrl && id && i < 110; i++) {
-      await sleep(4000); onSub('Composition en cours… ' + Math.round(((i + 1) * 4)) + ' s');
-      const g = await fetch(ep + '/' + id, { headers: hdr }).catch(() => null);
-      if (g && g.ok) { j = await g.json(); audioUrl = pick(j); if (/fail|error/i.test(j.status || '')) throw new RetaError('La génération musicale a échoué.', 'music'); }
+
+    try {
+      r = await fetch(
+        './api/sonauto?path=' + encodeURIComponent(path),
+        {
+          method,
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: body ? JSON.stringify(body) : undefined
+        }
+      );
+    } catch (e) {
+      throw new RetaError(
+        'Impossible de joindre le serveur Sonauto. Vérifie ta connexion.',
+        'music'
+      );
     }
-  } else {
-    const base = String(c.MUSIC_API_ENDPOINT || 'https://api.sonauto.ai/v1').replace(/\/+$/, '');
-    const call = async (path, method, body) => {
-      const init = { method, headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' } };
-      if (body) init.body = JSON.stringify(body);
-      try { return await fetch(base + path, init); } catch (e) {
-        try {
-          return await fetch('./api/sonauto?path=' + encodeURIComponent(path), { method, headers: { 'x-music-key': key, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-        } catch (e2) { throw new RetaError('API musicale injoignable (blocage navigateur). Déploie le dossier api/ sur Vercel ou vérifie ta connexion.', 'music'); }
-      }
-    };
-    const apiLyrics = toApiLyrics(lyrics);
-    const attempts = [
-      { prompt: '', lyrics: apiLyrics, tags: st.tags, output_format: 'mp3' },
-      { prompt: '', lyrics: apiLyrics, tags: st.tags },
-      { prompt: `${st.desc}. Chanson entièrement en français. Paroles :\n${apiLyrics}`, output_format: 'mp3' }
-    ];
-    let taskId = null, lastErr = '';
-    for (const body of attempts) {
-      const r = await call('/generations/v3', 'POST', body);
-      if (r.ok) { const j = await r.json().catch(() => ({})); taskId = j.task_id || j.id; if (taskId) break; lastErr = 'réponse inattendue'; continue; }
-      lastErr = `(${r.status}) ${(await r.text().catch(() => '')).slice(0, 200)}`;
-      if ([401, 403].includes(r.status)) throw new RetaError('API musicale : clé refusée ' + lastErr, 'music', r.status);
-      if (r.status === 402) throw new RetaError('API musicale : crédits insuffisants ' + lastErr, 'music', r.status);
-      if (r.status === 429) throw new RetaError('API musicale : trop de requêtes, réessaie dans un instant.', 'music', r.status);
+
+    return r;
+  };
+
+  const apiLyrics = toApiLyrics(lyrics);
+  const attempts = [
+    { prompt: '', lyrics: apiLyrics, tags: st.tags, output_format: 'mp3' },
+    { prompt: '', lyrics: apiLyrics, tags: st.tags },
+    {
+      prompt: `${st.desc}. Chanson entièrement en français. Paroles :\n${apiLyrics}`,
+      output_format: 'mp3'
     }
-    if (!taskId) throw new RetaError('API musicale : ' + lastErr, 'music');
-    for (let i = 0; i < 110; i++) {
-      await sleep(4000);
-      onSub('Composition et enregistrement… ' + ((i + 1) * 4) + ' s');
-      const r = await call('/generations/status/' + taskId, 'GET');
-      if (!r.ok) continue;
-      let s = await r.json().catch(() => '');
-      s = typeof s === 'string' ? s : (s.status || '');
-      if (s === 'SUCCESS') break;
-      if (s === 'FAILURE') throw new RetaError('La génération musicale a échoué côté serveur. Réessaie.', 'music');
-      if (i === 109) throw new RetaError('La génération musicale prend trop de temps. Réessaie plus tard.', 'music');
+  ];
+
+  let taskId = null;
+  let lastErr = '';
+
+  for (const body of attempts) {
+    const r = await call('/generations/v3', 'POST', body);
+
+    if (r.ok) {
+      const j = await r.json().catch(() => ({}));
+      taskId = j.task_id || j.id;
+      if (taskId) break;
+      lastErr = 'Réponse inattendue';
+      continue;
     }
-    const r = await call('/generations/' + taskId, 'GET');
-    const j = await r.json().catch(() => ({}));
-    audioUrl = (j.song_paths || [])[0] || '';
+
+    lastErr = `(${r.status}) ${(await r.text().catch(() => '')).slice(0, 200)}`;
+
+    if ([401, 403].includes(r.status)) {
+      throw new RetaError('Clé Sonauto refusée : ' + lastErr, 'music', r.status);
+    }
+    if (r.status === 402) {
+      throw new RetaError('Crédits Sonauto insuffisants.', 'music', r.status);
+    }
+    if (r.status === 429) {
+      throw new RetaError('Trop de requêtes Sonauto. Réessaie plus tard.', 'music', r.status);
+    }
   }
-  if (!audioUrl) throw new RetaError('L’API musicale n’a pas renvoyé de fichier audio.', 'music');
+
+  if (!taskId) {
+    throw new RetaError('API Sonauto : ' + lastErr, 'music');
+  }
+
+  for (let i = 0; i < 110; i++) {
+    await sleep(4000);
+    onSub('Composition et enregistrement… ' + ((i + 1) * 4) + ' s');
+
+    const r = await call('/generations/status/' + taskId, 'GET');
+
+    if (!r.ok) continue;
+
+    let status = await r.json().catch(() => '');
+    status = typeof status === 'string' ? status : (status.status || '');
+
+    if (status === 'SUCCESS') break;
+
+    if (status === 'FAILURE') {
+      throw new RetaError('La génération musicale a échoué côté serveur.', 'music');
+    }
+
+    if (i === 109) {
+      throw new RetaError('La génération musicale prend trop de temps. Réessaie plus tard.', 'music');
+    }
+  }
+
+  const r = await call('/generations/' + taskId, 'GET');
+
+  if (!r.ok) {
+    throw new RetaError('Impossible de récupérer la chanson générée.', 'music', r.status);
+  }
+
+  const j = await r.json().catch(() => ({}));
+  const audioUrl = (j.song_paths || [])[0] || '';
+
+  if (!audioUrl) {
+    throw new RetaError('Sonauto n’a pas renvoyé de fichier audio.', 'music');
+  }
+
   onSub('Téléchargement de la chanson…');
+
   const blob = await fetchAudio(audioUrl);
+
   return blob ? { blob } : { remoteUrl: audioUrl };
 }
+
 
 /* ============ 6. MOTEUR AUDIO (mixage, ambiance, rythmes) ============ */
 function mediaDuration(src) {
