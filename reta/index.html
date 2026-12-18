@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RETA — Tes cours en audio et en musique</title>
+  <meta name="description" content="RETA transforme tes cours en podcasts, en chansons et en lectures audio.">
+  <meta name="theme-color" content="#5B3DF5">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="RETA">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <a class="brand" href="./" aria-label="RETA, accueil">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A5CFF"/><stop offset="1" stop-color="#3A22E0"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#bg)"/><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 48V17h14a9.5 9.5 0 0 1 0 19H21"/><path d="M33 38l11 10"/></g><circle cx="48" cy="16" r="4" fill="#FFB400"/></svg>
+      <span class="brand-name">RETA</span>
+    </a>
+    <div class="topbar-right">
+      <button class="icon-btn" data-act="theme" id="btn-theme" aria-label="Changer de thème"></button>
+      <button class="avatar-btn" data-act="nav" data-view="library" id="btn-avatar" aria-label="Mon profil" hidden></button>
+    </div>
+  </header>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <div class="mini" id="mini" hidden></div>
+
+  <nav class="tabbar" id="tabbar" aria-label="Navigation principale" hidden>
+    <button data-act="nav" data-view="library"><span class="tab-ic" id="ti-lib"></span><span>Bibliothèque</span></button>
+    <button data-act="nav" data-view="create" class="tab-create" aria-label="Nouveau cours"><span class="tab-ic" id="ti-new"></span></button>
+    <button data-act="open-settings"><span class="tab-ic" id="ti-set"></span><span>Réglages</span></button>
+  </nav>
+
+  <section class="player" id="player" aria-label="Lecteur" hidden></section>
+  <div class="modal-host" id="modal" hidden></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <input type="file" id="file-input" accept="image/*,application/pdf,.pdf,.txt,text/plain" multiple hidden>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
