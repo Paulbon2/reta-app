@@ -397,8 +397,6 @@ function geminiAudio(d) {
 }
 /* turns: [{text, speaker?, style?}] ; voices: {nomLocuteur: voixGemini} (1 voix = narration, 2 voix = dialogue) */
 async function geminiTTS({ turns, voices }) {
-
-async function geminiTTS({ turns, voices }) {
   const c = cfg();
   const names = Object.keys(voices);
   const multi = names.length === 2;
