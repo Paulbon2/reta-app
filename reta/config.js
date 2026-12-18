@@ -11,7 +11,7 @@
 (function () {
   var DEFAULTS = {
     /* 1. Google AI Studio — OCR, lecture des PDF, scripts podcast et paroles */
-    GEMINI_API_KEY: ""
+    GEMINI_API_KEY: "",
     GEMINI_MODEL: "gemini-2.5-flash",
 
     /* 2a. Voix par défaut : Gemini (palier gratuit, même clé que ci-dessus).
@@ -23,7 +23,7 @@
     GEMINI_VOICE_NARR: "Kore",
 
     /* 2b. ElevenLabs — voix humaines (bascule auto sur les voix du navigateur si quota atteint) */
-    ELEVENLABS_API_KEY: ""
+    ELEVENLABS_API_KEY: "",
     ELEVENLABS_MODEL: "eleven_multilingual_v2",
     VOICE_PROF: "pNInz6obpgDQGcFmaJgB",   // Adam  — le Professeur
     VOICE_ELEVE: "EXAVITQu4vr4xnSDxMBz",  // Bella — l'Élève
