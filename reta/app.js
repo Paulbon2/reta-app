@@ -306,21 +306,57 @@ async function writeScript(format, course, style, level) {
 /* ---- 5b. ElevenLabs : voix humaines ---- */
 async function eleven(text, voiceId) {
   const c = cfg();
-  if (!hasKey(c.ELEVENLABS_API_KEY)) throw new RetaError('Clé ElevenLabs manquante.', 'nokey');
+
   let r;
+
   try {
-    r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+    r = await fetch('./api/elevenlabs?voiceId=' + encodeURIComponent(voiceId), {
       method: 'POST',
-      headers: { 'xi-api-key': c.ELEVENLABS_API_KEY.trim(), 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text, model_id: c.ELEVENLABS_MODEL || 'eleven_multilingual_v2', voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true } })
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'audio/mpeg'
+      },
+      body: JSON.stringify({
+        text,
+        model_id: c.ELEVENLABS_MODEL || 'eleven_multilingual_v2',
+        voice_settings: {
+          stability: 0.45,
+          similarity_boost: 0.8,
+          style: 0.25,
+          use_speaker_boost: true
+        }
+      })
     });
-  } catch (e) { throw new RetaError('Impossible de joindre ElevenLabs : vérifie ta connexion.', 'eleven'); }
+  } catch (e) {
+    throw new RetaError(
+      'Impossible de joindre ElevenLabs : vérifie ta connexion.',
+      'eleven'
+    );
+  }
+
   if (!r.ok) {
     let m = '';
-    try { const j = await r.json(); m = j.detail?.message || j.detail?.status || (typeof j.detail === 'string' ? j.detail : ''); } catch (e) { /* ignore */ }
-    const quota = r.status === 401 && /quota/i.test(m) || r.status === 402 || r.status === 429 || /quota/i.test(m);
-    throw new RetaError(quota ? 'Quota ElevenLabs atteint : lecture avec les voix du navigateur.' : `ElevenLabs (${r.status}) : ${m || r.statusText}`, 'eleven', r.status);
+
+    try {
+      const j = await r.json();
+      m = j.detail?.message || j.detail?.status ||
+        (typeof j.detail === 'string' ? j.detail : j.error?.message || '');
+    } catch (e) {}
+
+    const quota = r.status === 401 && /quota/i.test(m) ||
+      r.status === 402 ||
+      r.status === 429 ||
+      /quota/i.test(m);
+
+    throw new RetaError(
+      quota
+        ? 'Quota ElevenLabs atteint : lecture avec les voix du navigateur.'
+        : `ElevenLabs (${r.status}) : ${m || r.statusText}`,
+      'eleven',
+      r.status
+    );
   }
+
   return r.blob();
 }
 /* ---- 5b-bis. Voix Gemini (palier gratuit) : même clé que le texte ---- */
