@@ -215,25 +215,68 @@ function parseJSON(t) {
     throw new RetaError('Gemini a renvoyé une réponse illisible. Réessaie.', 'gemini');
   }
 }
+
 async function gemini(parts, { json = true, temperature = 0.7 } = {}) {
   const c = cfg();
-  if (!hasKey(c.GEMINI_API_KEY)) throw new RetaError('Clé Gemini manquante : ouvre Réglages et colle-la.', 'nokey');
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.GEMINI_MODEL || 'gemini-2.5-flash')}:generateContent`;
-  const body = { contents: [{ role: 'user', parts }], generationConfig: Object.assign({ temperature }, json ? { responseMimeType: 'application/json' } : {}) };
+
+  const url = './api/gemini?model=' +
+    encodeURIComponent(c.GEMINI_MODEL || 'gemini-2.5-flash');
+
+  const body = {
+    contents: [{ role: 'user', parts }],
+    generationConfig: Object.assign(
+      { temperature },
+      json ? { responseMimeType: 'application/json' } : {}
+    )
+  };
+
   let r;
+
   try {
-    r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.GEMINI_API_KEY.trim() }, body: JSON.stringify(body) });
-  } catch (e) { throw new RetaError('Impossible de joindre Gemini : vérifie ta connexion.', 'gemini'); }
+    r = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+  } catch (e) {
+    throw new RetaError(
+      'Impossible de joindre le serveur Gemini. Vérifie ta connexion.',
+      'gemini'
+    );
+  }
+
   if (!r.ok) {
     let m = '';
-    try { m = (await r.json()).error?.message || ''; } catch (e) { /* ignore */ }
-    throw new RetaError(`Gemini (${r.status}) : ${m || r.statusText}`, 'gemini', r.status);
+
+    try {
+      m = (await r.json()).error?.message || '';
+    } catch (e) {}
+
+    throw new RetaError(
+      `Gemini (${r.status}) : ${m || r.statusText}`,
+      'gemini',
+      r.status
+    );
   }
+
   const d = await r.json();
-  const txt = (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
-  if (!txt) throw new RetaError('Gemini n’a rien renvoyé (contenu bloqué ?). Essaie avec une autre photo ou un autre texte.', 'gemini');
+
+  const txt = (d.candidates?.[0]?.content?.parts || [])
+    .map((p) => p.text || '')
+    .join('');
+
+  if (!txt) {
+    throw new RetaError(
+      'Gemini n’a rien renvoyé. Réessaie.',
+      'gemini'
+    );
+  }
+
   return json ? parseJSON(txt) : txt;
 }
+
 
 const PROMPTS = {
   ocr: 'Tu es un OCR pédagogique. Lis fidèlement TOUT le contenu du ou des documents fournis (photos de cahier ou de manuel, PDF), dans l’ordre de lecture, en français. Conserve formules, dates, définitions et listes sous forme de texte brut ; ignore les éléments décoratifs. Ne résume pas, n’invente rien. Réponds en JSON : {"titre": string (titre court du cours), "matiere": string, "texte": string}.',
