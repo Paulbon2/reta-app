@@ -397,39 +397,121 @@ function geminiAudio(d) {
 }
 /* turns: [{text, speaker?, style?}] ; voices: {nomLocuteur: voixGemini} (1 voix = narration, 2 voix = dialogue) */
 async function geminiTTS({ turns, voices }) {
+
+async function geminiTTS({ turns, voices }) {
   const c = cfg();
-  if (!hasKey(c.GEMINI_API_KEY)) throw new RetaError('Clé Gemini manquante : ouvre Réglages et colle-la.', 'nokey');
-  const names = Object.keys(voices), multi = names.length === 2;
+  const names = Object.keys(voices);
+  const multi = names.length === 2;
+
   const post = async (model, body) => {
     try {
-      return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.GEMINI_API_KEY.trim() }, body: JSON.stringify(body) });
-    } catch (e) { throw new RetaError('Impossible de joindre Gemini : vérifie ta connexion.', 'tts'); }
+      return await fetch(
+        './api/gemini?model=' + encodeURIComponent(model),
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        }
+      );
+    } catch (e) {
+      throw new RetaError(
+        'Impossible de joindre Gemini : vérifie ta connexion.',
+        'tts'
+      );
+    }
   };
+
   const speechConfig = multi
-    ? { multiSpeakerVoiceConfig: { speakerVoiceConfigs: names.map((n) => ({ speaker: n, voiceConfig: { voice: voices[n] } })) } }
-    : { voiceConfig: { voice: voices[names[0]] } };
+    ? {
+        multiSpeakerVoiceConfig: {
+          speakerVoiceConfigs: names.map((n) => ({
+            speaker: n,
+            voiceConfig: { voice: voices[n] }
+          }))
+        }
+      }
+    : {
+        voiceConfig: { voice: voices[names[0]] }
+      };
+
   const body = {
-    contents: [{ role: 'user', parts: turns.map((t) => ({ text: t.text, speechMetadata: Object.assign(multi ? { speaker: t.speaker } : {}, t.style ? { style: t.style } : {}) })) }],
-    generationConfig: { responseModalities: ['AUDIO'], speechConfig }
+    contents: [{
+      role: 'user',
+      parts: turns.map((t) => ({
+        text: t.text,
+        speechMetadata: Object.assign(
+          multi ? { speaker: t.speaker } : {},
+          t.style ? { style: t.style } : {}
+        )
+      }))
+    }],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig
+    }
   };
-  let r = await post(c.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts', body);
+
+  let r = await post(
+    c.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts',
+    body
+  );
+
   if (r.status === 400 || r.status === 404) {
-    /* Repli : ancien schéma (modèle 2.5), transcription « Locuteur : texte » */
-    const pv = (n) => ({ prebuiltVoiceConfig: { voiceName: voices[n] } });
+    const pv = (n) => ({
+      prebuiltVoiceConfig: { voiceName: voices[n] }
+    });
+
     const legacy = {
-      contents: [{ parts: [{ text: multi ? turns.map((t) => `${t.speaker}: ${t.text}`).join('\n') : turns.map((t) => t.text).join(' ') }] }],
-      generationConfig: { responseModalities: ['AUDIO'], speechConfig: multi ? { multiSpeakerVoiceConfig: { speakerVoiceConfigs: names.map((n) => ({ speaker: n, voiceConfig: pv(n) })) } } : { voiceConfig: pv(names[0]) } }
+      contents: [{
+        parts: [{
+          text: multi
+            ? turns.map((t) => `${t.speaker}: ${t.text}`).join('\n')
+            : turns.map((t) => t.text).join(' ')
+        }]
+      }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: multi
+          ? {
+              multiSpeakerVoiceConfig: {
+                speakerVoiceConfigs: names.map((n) => ({
+                  speaker: n,
+                  voiceConfig: pv(n)
+                }))
+              }
+            }
+          : { voiceConfig: pv(names[0]) }
+      }
     };
+
     const r2 = await post('gemini-2.5-flash-preview-tts', legacy);
-    if (r2.ok || (r2.status !== 400 && r2.status !== 404)) r = r2;
+
+    if (r2.ok || (r2.status !== 400 && r2.status !== 404)) {
+      r = r2;
+    }
   }
+
   if (!r.ok) {
     let m = '';
-    try { m = (await r.json()).error?.message || ''; } catch (e) { /* ignore */ }
-    throw new RetaError(r.status === 429 ? 'Limite gratuite des voix Gemini atteinte pour le moment. Réessaie plus tard ou choisis une autre source de voix dans Réglages.' : `Voix Gemini (${r.status}) : ${m || r.statusText}`, 'tts', r.status);
+
+    try {
+      m = (await r.json()).error?.message || '';
+    } catch (e) {}
+
+    throw new RetaError(
+      r.status === 429
+        ? 'Limite gratuite des voix Gemini atteinte pour le moment. Réessaie plus tard ou choisis une autre source de voix dans Réglages.'
+        : `Voix Gemini (${r.status}) : ${m || r.statusText}`,
+      'tts',
+      r.status
+    );
   }
+
   return geminiAudio(await r.json());
 }
+
 const voiceFor = (sp) => (sp === 'eleve' ? cfg().VOICE_ELEVE : sp === 'prof' ? cfg().VOICE_PROF : cfg().VOICE_NARR);
 
 /* ---- 5c. Musique chantée (Sonauto ou passerelle compatible) ---- */
