@@ -876,7 +876,7 @@ async function finishTrack(track, blob, duration) {
 
 async function generate() {
   const d = S.draft, prof = activeProfile();
-  if (!hasKey(cfg().GEMINI_API_KEY)) return openSettings('Ajoute ta clé Gemini pour que RETA puisse rédiger le script.');
+ // La clé Gemini est désormais gérée côté serveur.
   if (d.text.trim().length < 40) return toast('Le texte du cours est trop court (40 caractères minimum).', 'err');
   Prog.open('Création en cours', STEPS[d.format]);
   Prog.set(0, 'Gemini lit ton cours…');
