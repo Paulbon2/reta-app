@@ -1288,7 +1288,7 @@ const VIEWS = {
         <button class="btn primary block" data-act="analyse" ${S.scanning ? 'disabled' : ''}>${S.scanning ? 'Lecture en cours…' : `${ICON.wand} Lire mon cours (${d.files.length} ${d.files.length > 1 ? 'pages' : 'page'})`}</button>` : '';
       return `<div class="stack"><h1 style="font-size:1.6rem">Nouveau cours</h1><div class="tabs" role="tablist">${tabs.map(([k, i, l]) => `<button role="tab" class="${d.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}" aria-selected="${d.tab === k}">${i}${l}</button>`).join('')}</div>${body}${thumbs}</div>`;
     }
-    const needEleven = d.format !== 'music', gOk = hasKey(c.GEMINI_API_KEY);
+   const needEleven = d.format !== 'music', gOk = true;
     const notes = [];
     if (!gOk) notes.push('<div class="note warn">La clé Gemini manque : ouvre Réglages pour la coller.</div>');
     const prov = c.TTS_PROVIDER || 'gemini';
