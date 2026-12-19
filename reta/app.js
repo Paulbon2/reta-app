@@ -1220,7 +1220,7 @@ const status = (ok, label, hint) => `<div class="status"><span class="dot ${ok ?
 function voiceStatus(c) {
   const p = c.TTS_PROVIDER || 'gemini';
   if (p === 'browser') return status(true, 'Voix du navigateur', '');
-  return p === 'elevenlabs' ? status(hasKey(c.ELEVENLABS_API_KEY), 'Voix ElevenLabs', 'clé manquante : voix du navigateur en secours') : status(hasKey(c.GEMINI_API_KEY), 'Voix Gemini (gratuit)', 'clé Gemini manquante');
+return p === 'elevenlabs' ? status(false, 'Voix ElevenLabs', 'configuration côté serveur — à tester') : status(hasKey(c.GEMINI_API_KEY), 'Voix Gemini (gratuit)', 'clé Gemini manquante');
 }
 function statusBlock() {
   const c = cfg();
