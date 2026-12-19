@@ -1292,7 +1292,7 @@ const VIEWS = {
     const notes = [];
     if (!gOk) notes.push('<div class="note warn">La clé Gemini manque : ouvre Réglages pour la coller.</div>');
     const prov = c.TTS_PROVIDER || 'gemini';
-    if (needEleven && prov === 'elevenlabs' && !hasKey(c.ELEVENLABS_API_KEY)) notes.push('<div class="note">Sans clé ElevenLabs, l’écoute se fera avec les voix du navigateur.</div>');
+// La disponibilité ElevenLabs est vérifiée côté serveur.
     if (needEleven && prov === 'browser') notes.push('<div class="note">Source des voix : navigateur (pas de fichier à télécharger). Change-la dans Réglages.</div>');
     if (d.format === 'music' && !hasKey(c.MUSIC_API_KEY)) notes.push('<div class="note">Sans clé musicale, RETA écrira les paroles et les jouera sur un rythme intégré (mode démo).</div>');
     return `<div class="stack">
