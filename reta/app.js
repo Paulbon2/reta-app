@@ -1487,11 +1487,12 @@ const ACT = {
   'reset-demo'() { S.profiles = seedProfiles(); S.activeId = null; Store.save(); closeModal(); P.stop(true); P.track = null; go('home'); toast('Profils de test réinitialisés ✓', 'ok'); },
   'clear-keys'() { window.RETA_resetConfig(); localStorage.removeItem('reta.setupDone'); closeModal(); toast('Clés locales effacées.'); render(); },
   'save-setup'() {
-    const v = (id) => $('#' + id).value.trim();
-    window.RETA_saveConfig({ GEMINI_API_KEY: v('s-gem'), ELEVENLABS_API_KEY: v('s-el'), MUSIC_API_KEY: v('s-mk') });
-    localStorage.setItem('reta.setupDone', '1'); closeModal(); toast('Clés enregistrées ✓', 'ok'); render();
-  },
-  'skip-setup'() { localStorage.setItem('reta.setupDone', '1'); closeModal(); },
+   'save-setup'() {
+  localStorage.setItem('reta.setupDone', '1');
+  closeModal();
+  toast('Bienvenue sur RETA !', 'ok');
+  render();
+},
   tab(el) { stopCamera(); S.draft.tab = el.dataset.tab; render(); },
   'pick-file'() { $('#file-input').click(); },
   'cam-start'() { startCamera(); },
