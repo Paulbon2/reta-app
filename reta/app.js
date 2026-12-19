@@ -1456,19 +1456,34 @@ const ACT = {
       const a = new Audio(URL.createObjectURL(b)); await a.play(); toast('ElevenLabs fonctionne ✓', 'ok');
     } catch (e) { toastErr(e); }
   },
-  async 'load-voices'() {
-    window.RETA_saveConfig(readSettings());
-    try {
-      const r = await fetch('https://api.elevenlabs.io/v1/voices', { headers: { 'xi-api-key': cfg().ELEVENLABS_API_KEY } });
-      if (!r.ok) throw new RetaError(r.status === 401 ? 'Cette clé ne peut pas lister les voix : garde les voix par défaut ou active « voices_read » sur la clé.' : `ElevenLabs (${r.status})`, 'eleven');
-      const vs = (await r.json()).voices || [];
-      ['s-vp', 's-ve', 's-vn'].forEach((id) => {
-        const sel = $('#' + id), cur = sel.value;
-        sel.innerHTML = vs.map((v) => `<option value="${esc(v.voice_id)}" ${v.voice_id === cur ? 'selected' : ''}>${esc(v.name)}</option>`).join('');
-      });
-      toast(`${vs.length} voix chargées ✓`, 'ok');
-    } catch (e) { toastErr(e); }
-  },
+ async 'load-voices'() {
+  try {
+    const r = await fetch('./api/elevenlabs?action=voices');
+
+    if (!r.ok) {
+      throw new RetaError(
+        `ElevenLabs (${r.status}) : impossible de charger les voix.`,
+        'eleven'
+      );
+    }
+
+    const vs = (await r.json()).voices || [];
+
+    ['s-vp', 's-ve', 's-vn'].forEach((id) => {
+      const sel = $('#' + id);
+      const cur = sel.value;
+
+      sel.innerHTML = vs.map((v) =>
+        `<option value="${esc(v.voice_id)}" ${v.voice_id === cur ? 'selected' : ''}>${esc(v.name)}</option>`
+      ).join('');
+    });
+
+    toast(`${vs.length} voix chargées ✓`, 'ok');
+
+  } catch (e) {
+    toastErr(e);
+  }
+},
   install() { if (S.installEvt) { S.installEvt.prompt(); S.installEvt = null; closeModal(); } },
   'reset-demo'() { S.profiles = seedProfiles(); S.activeId = null; Store.save(); closeModal(); P.stop(true); P.track = null; go('home'); toast('Profils de test réinitialisés ✓', 'ok'); },
   'clear-keys'() { window.RETA_resetConfig(); localStorage.removeItem('reta.setupDone'); closeModal(); toast('Clés locales effacées.'); render(); },
