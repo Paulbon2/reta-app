@@ -6,19 +6,27 @@
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
-  if (req.method !== "POST") {
-    return res.status(405).json({
-      error: "Méthode non autorisée"
-    });
-  }
+const method = req.method;
 
-  const key = process.env.ELEVENLABS_API_KEY;
+if (!["POST", "GET"].includes(method)) {
+  return res.status(405).json({
+    error: "Méthode non autorisée"
+  });
+}
 
-  if (!key) {
-    return res.status(503).json({
-      error: "Service ElevenLabs non configuré"
-    });
-  }
+const key = process.env.ELEVENLABS_API_KEY;
+
+if (!key) {
+  return res.status(503).json({
+    error: "Service ElevenLabs non configuré"
+  });
+}
+
+if (method === "GET" && req.query?.action !== "voices") {
+  return res.status(400).json({
+    error: "Action invalide"
+  });
+}
 
   const voiceId = String(
     (req.query && req.query.voiceId) || ""
