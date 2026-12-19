@@ -1486,13 +1486,12 @@ const ACT = {
   install() { if (S.installEvt) { S.installEvt.prompt(); S.installEvt = null; closeModal(); } },
   'reset-demo'() { S.profiles = seedProfiles(); S.activeId = null; Store.save(); closeModal(); P.stop(true); P.track = null; go('home'); toast('Profils de test réinitialisés ✓', 'ok'); },
   'clear-keys'() { window.RETA_resetConfig(); localStorage.removeItem('reta.setupDone'); closeModal(); toast('Clés locales effacées.'); render(); },
-  'save-setup'() {
-   'save-setup'() {
-  localStorage.setItem('reta.setupDone', '1');
-  closeModal();
-  toast('Bienvenue sur RETA !', 'ok');
-  render();
-},
+    'save-setup'() {
+    localStorage.setItem('reta.setupDone', '1');
+    closeModal();
+    toast('Bienvenue sur RETA !', 'ok');
+    render();
+  },
   tab(el) { stopCamera(); S.draft.tab = el.dataset.tab; render(); },
   'pick-file'() { $('#file-input').click(); },
   'cam-start'() { startCamera(); },
