@@ -1289,7 +1289,10 @@ const VIEWS = {
       } else {
         body = `<label class="f">Colle le texte de ton cours<textarea class="ta" data-bind="text" placeholder="Colle ici ta leçon…">${esc(d.text)}</textarea></label><button class="btn primary block" data-act="use-text">Continuer</button>`;
       }
-      const thumbs = d.files.length ? `<div class="thumbs">${d.files.map((f, i) => `<div class="scan-box ${S.scanning ? 'scanning' : ''}">${f.preview ? `<img src="${f.preview}" alt="Page ${i + 1}">` : '<span class="pdf">PDF</span>'}${S.scanning ? '' : `<button class="rm" data-act="rm-file" data-i="${i}" aria-label="Retirer">${ICON.x}</button>`}</div>`).join('')}</div>
+    const needEleven = d.format !== 'music', gOk = true;
+    const notes = [];
+    const prov = c.TTS_PROVIDER || 'gemini';
+    if (needEleven && prov === 'browser') notes.push('<div class="note">Source des voix : navigateur (pas de fichier à télécharger). Change-la dans Réglages.</div>');
         <button class="btn primary block" data-act="analyse" ${S.scanning ? 'disabled' : ''}>${S.scanning ? 'Lecture en cours…' : `${ICON.wand} Lire mon cours (${d.files.length} ${d.files.length > 1 ? 'pages' : 'page'})`}</button>` : '';
       return `<div class="stack"><h1 style="font-size:1.6rem">Nouveau cours</h1><div class="tabs" role="tablist">${tabs.map(([k, i, l]) => `<button role="tab" class="${d.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}" aria-selected="${d.tab === k}">${i}${l}</button>`).join('')}</div>${body}${thumbs}</div>`;
     }
