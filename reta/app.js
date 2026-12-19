@@ -1389,10 +1389,13 @@ async function analyse() {
 }
 
 /* ---- réglages ---- */
+
 function openSettings(msg) {
   const c = cfg();
   openModal(`<h2>Réglages</h2>${msg ? `<div class="note warn">${esc(msg)}</div>` : ''}
-    <div class="sec"><h3>Gemini (Google AI Studio)</h3><label class="f">Clé API<input class="in" id="s-gem" type="password" autocomplete="off" value="${esc(c.GEMINI_API_KEY)}" placeholder="Colle ta clé Gemini"></label><label class="f">Modèle<input class="in" id="s-gemm" value="${esc(c.GEMINI_MODEL)}"></label><button class="btn" data-act="test-gemini">Tester Gemini</button></div>
+    <div class="sec"><h3>Gemini (Google AI Studio)</h3>
+      <label class="f">Modèle<input class="in" id="s-gemm" value="${esc(c.GEMINI_MODEL)}"></label>
+      <button class="btn" data-act="test-gemini">Tester Gemini</button></div>
     <div class="sec"><h3>Voix du podcast et de la lecture focus</h3>
       <label class="f">Source des voix<select class="sel" id="s-tp"><option value="gemini" ${(c.TTS_PROVIDER || 'gemini') === 'gemini' ? 'selected' : ''}>Gemini — palier gratuit (recommandé)</option><option value="elevenlabs" ${c.TTS_PROVIDER === 'elevenlabs' ? 'selected' : ''}>ElevenLabs — consomme des crédits</option><option value="browser" ${c.TTS_PROVIDER === 'browser' ? 'selected' : ''}>Voix du navigateur — illimité, plus robotique</option></select></label>
       <label class="f">Modèle de voix Gemini<select class="sel" id="s-gtm"><option value="gemini-3.8-flash-tts" ${c.GEMINI_TTS_MODEL !== 'gemini-3.8-flash-lite-tts' ? 'selected' : ''}>gemini-3.8-flash-tts (qualité)</option><option value="gemini-3.8-flash-lite-tts" ${c.GEMINI_TTS_MODEL === 'gemini-3.8-flash-lite-tts' ? 'selected' : ''}>gemini-3.8-flash-lite-tts (rapide)</option></select></label>
@@ -1400,20 +1403,34 @@ function openSettings(msg) {
       <label class="f">Voix Gemini de l’Élève<input class="in" id="s-gve" value="${esc(c.GEMINI_VOICE_ELEVE)}"></label>
       <label class="f">Voix Gemini de la narration<input class="in" id="s-gvn" value="${esc(c.GEMINI_VOICE_NARR)}"></label>
       <button class="btn" data-act="test-gvoice">Tester la voix Gemini</button></div>
-    <div class="sec"><h3>ElevenLabs (optionnel)</h3><label class="f">Clé API<input class="in" id="s-el" type="password" autocomplete="off" value="${esc(c.ELEVENLABS_API_KEY)}" placeholder="Colle ta clé ElevenLabs"></label>
+    <div class="sec"><h3>ElevenLabs</h3>
       <label class="f">Voix du Professeur<select class="sel" id="s-vp"><option value="${esc(c.VOICE_PROF)}">${esc(c.VOICE_PROF)}</option></select></label>
       <label class="f">Voix de l’Élève<select class="sel" id="s-ve"><option value="${esc(c.VOICE_ELEVE)}">${esc(c.VOICE_ELEVE)}</option></select></label>
       <label class="f">Voix de la narration<select class="sel" id="s-vn"><option value="${esc(c.VOICE_NARR)}">${esc(c.VOICE_NARR)}</option></select></label>
       <div class="row wrap"><button class="btn" data-act="load-voices">Charger mes voix</button><button class="btn" data-act="test-eleven">Tester la voix</button></div></div>
-    <div class="sec"><h3>Musique chantée</h3><label class="f">Passerelle<select class="sel" id="s-mp"><option value="sonauto" ${c.MUSIC_PROVIDER !== 'generic' ? 'selected' : ''}>Sonauto (clé sksonauto_…)</option><option value="generic" ${c.MUSIC_PROVIDER === 'generic' ? 'selected' : ''}>Passerelle compatible (Suno, Udio, Riffusion…)</option></select></label>
-      <label class="f">Adresse de l’API<input class="in" id="s-me" value="${esc(c.MUSIC_API_ENDPOINT)}"></label><label class="f">Clé API<input class="in" id="s-mk" type="password" autocomplete="off" value="${esc(c.MUSIC_API_KEY)}" placeholder="Colle ta clé musicale"></label></div>
+    <div class="sec"><h3>Musique chantée</h3>
+      <label class="f">Passerelle<select class="sel" id="s-mp"><option value="sonauto" ${c.MUSIC_PROVIDER !== 'generic' ? 'selected' : ''}>Sonauto</option><option value="generic" ${c.MUSIC_PROVIDER === 'generic' ? 'selected' : ''}>Passerelle compatible</option></select></label>
+      <label class="f">Adresse de l’API<input class="in" id="s-me" value="${esc(c.MUSIC_API_ENDPOINT)}"></label></div>
     <div class="sec"><h3>Application</h3><div class="row wrap">${S.installEvt ? '<button class="btn" data-act="install">Installer RETA</button>' : ''}<button class="btn" data-act="reset-demo">Réinitialiser les profils de test</button><button class="btn danger" data-act="clear-keys">Effacer mes clés locales</button></div></div>
     <div class="row"><button class="btn ghost grow" data-act="close-modal">Fermer</button><button class="btn primary grow" data-act="save-settings">Enregistrer</button></div>`);
 }
 function readSettings() {
   const v = (id) => ($('#' + id) ? $('#' + id).value.trim() : '');
-  return { GEMINI_API_KEY: v('s-gem'), GEMINI_MODEL: v('s-gemm') || 'gemini-2.5-flash', ELEVENLABS_API_KEY: v('s-el'), VOICE_PROF: v('s-vp'), VOICE_ELEVE: v('s-ve'), VOICE_NARR: v('s-vn'), TTS_PROVIDER: v('s-tp') || 'gemini', GEMINI_TTS_MODEL: v('s-gtm'), GEMINI_VOICE_PROF: v('s-gvp'), GEMINI_VOICE_ELEVE: v('s-gve'), GEMINI_VOICE_NARR: v('s-gvn'), MUSIC_PROVIDER: v('s-mp'), MUSIC_API_ENDPOINT: v('s-me'), MUSIC_API_KEY: v('s-mk') };
+  return {
+    GEMINI_MODEL: v('s-gemm') || 'gemini-2.5-flash',
+    VOICE_PROF: v('s-vp'),
+    VOICE_ELEVE: v('s-ve'),
+    VOICE_NARR: v('s-vn'),
+    TTS_PROVIDER: v('s-tp') || 'gemini',
+    GEMINI_TTS_MODEL: v('s-gtm'),
+    GEMINI_VOICE_PROF: v('s-gvp'),
+    GEMINI_VOICE_ELEVE: v('s-gve'),
+    GEMINI_VOICE_NARR: v('s-gvn'),
+    MUSIC_PROVIDER: v('s-mp'),
+    MUSIC_API_ENDPOINT: v('s-me')
+  };
 }
+
 function openSetup() {
   openModal(`<h2>Bienvenue sur RETA</h2>
     <p class="muted">Les services d’intelligence artificielle sont configurés de manière sécurisée côté serveur. Tu peux commencer avec les cours de démonstration.</p>
