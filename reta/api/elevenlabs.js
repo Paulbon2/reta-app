@@ -27,7 +27,29 @@ if (method === "GET" && req.query?.action !== "voices") {
     error: "Action invalide"
   });
 }
+if (method === "GET" && req.query?.action === "voices") {
+  try {
+    const response = await fetch(
+      "https://api.elevenlabs.io/v1/voices",
+      {
+        method: "GET",
+        headers: {
+          "xi-api-key": key,
+          "Accept": "application/json"
+        }
+      }
+    );
 
+    const data = await response.json();
+
+    return res.status(response.status).json(data);
+
+  } catch (err) {
+    return res.status(502).json({
+      error: "Impossible de charger les voix ElevenLabs"
+    });
+  }
+}
   const voiceId = String(
     (req.query && req.query.voiceId) || ""
   );
