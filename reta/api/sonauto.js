@@ -67,10 +67,8 @@ module.exports = async (req, res) => {
       });
     }
 
-    /* Clé serveur prioritaire */
-    const key =
-      process.env.SONAUTO_API_KEY ||
-      req.headers["x-music-key"];
+   /* Clé secrète conservée uniquement sur le serveur */
+const key = process.env.SONAUTO_API_KEY;
 
     if (!key) {
       return res.status(503).json({
