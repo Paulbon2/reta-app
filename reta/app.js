@@ -1415,11 +1415,10 @@ function readSettings() {
   return { GEMINI_API_KEY: v('s-gem'), GEMINI_MODEL: v('s-gemm') || 'gemini-2.5-flash', ELEVENLABS_API_KEY: v('s-el'), VOICE_PROF: v('s-vp'), VOICE_ELEVE: v('s-ve'), VOICE_NARR: v('s-vn'), TTS_PROVIDER: v('s-tp') || 'gemini', GEMINI_TTS_MODEL: v('s-gtm'), GEMINI_VOICE_PROF: v('s-gvp'), GEMINI_VOICE_ELEVE: v('s-gve'), GEMINI_VOICE_NARR: v('s-gvn'), MUSIC_PROVIDER: v('s-mp'), MUSIC_API_ENDPOINT: v('s-me'), MUSIC_API_KEY: v('s-mk') };
 }
 function openSetup() {
-  openModal(`<h2>Bienvenue sur RETA</h2><p class="muted">Colle tes clés pour activer l’IA, les voix et la musique. Elles restent dans ce navigateur. Tu peux aussi tout tester tout de suite avec 3 cours démo.</p>
-    <label class="f">Clé Gemini<input class="in" id="s-gem" type="password" autocomplete="off" placeholder="AIza… ou AQ…"></label>
-    <label class="f">Clé ElevenLabs<input class="in" id="s-el" type="password" autocomplete="off" placeholder="sk_…"></label>
-    <label class="f">Clé musicale<input class="in" id="s-mk" type="password" autocomplete="off" placeholder="sksonauto_…"></label>
-    <button class="btn primary block" data-act="save-setup">Enregistrer et commencer</button><button class="btn block ghost" data-act="skip-setup">Tester avec les cours démo</button>`, false);
+  openModal(`<h2>Bienvenue sur RETA</h2>
+    <p class="muted">Les services d’intelligence artificielle sont configurés de manière sécurisée côté serveur. Tu peux commencer avec les cours de démonstration.</p>
+    <button class="btn primary block" data-act="save-setup">Commencer</button>
+    <button class="btn block ghost" data-act="skip-setup">Tester avec les cours démo</button>`, false);
 }
 
 /* ============ 10. ACTIONS & DÉMARRAGE ============ */
