@@ -815,7 +815,7 @@ async function makeAudio(course, track, { ambient = true, onSub = () => {}, onSt
   const prov = cfg().TTS_PROVIDER || 'gemini';
   if (track.format !== 'music') {
     if (prov === 'browser') throw new RetaError('Voix du navigateur choisies dans Réglages : aucun fichier audio généré.', 'nokey');
-    if (prov === 'elevenlabs' && !hasKey(cfg().ELEVENLABS_API_KEY)) throw new RetaError('Sans clé ElevenLabs, la lecture utilise les voix du navigateur.', 'nokey');
+// La clé ElevenLabs est vérifiée côté serveur.
   }
   if (track.format === 'podcast') {
     if (prov === 'gemini') {
